@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta Secreta</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0a0c10;
+      color: #f3f4f6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    body.modo-blanco {
+      background: #f4f4f6;
+      color: #111827;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    .login-bg {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f111a 0%, #211226 100%);
+    }
+
+    .flores-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .caja-login {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 390px;
+      background: rgba(18, 21, 28, 0.94);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .sticker-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .titulo-login {
+      text-align: center;
+      font-family: Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #f9a8d4;
+      margin: 0 0 16px;
+    }
+
+    .campo {
+      margin-bottom: 12px;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #d1d5db;
+      margin-bottom: 5px;
+    }
+
+    .campo input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #374151;
+      background: #1e232e;
+      color: #ffffff;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .campo input:focus {
+      border-color: #f472b6;
+    }
+
+    .btn-entrar {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px;
+      border: none;
+      border-radius: 9px;
+      background: #e14155;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-entrar:hover {
+      background: #cf3347;
+    }
+
+    .error-login {
+      margin-top: 10px;
+      min-height: 22px;
+      text-align: center;
+      font-size: 0.83rem;
+      color: #fb7185;
+      line-height: 1.35;
+    }
+
+    .estado-enlace {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #86efac;
+      min-height: 16px;
+    }
+
+    .pantalla-app {
+      min-height: 100vh;
+      padding: 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .barra-panel {
+      background: #14181f;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    body.modo-blanco .barra-panel,
+    body.modo-blanco .editor-panel,
+    body.modo-blanco .carta-ejemplo-card,
+    body.modo-blanco .juego-apertura-box,
+    body.modo-blanco .lista-cartas-box {
+      background: #ffffff;
+      border-color: #d1d5db;
+    }
+
+    .controles-grupo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      flex: 1;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 160px;
+      flex: 1;
+    }
+
+    .control-item label,
+    .editor-panel label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .control-item input {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #4b5563;
+      background: #1c212b;
+      color: #f3f4f6;
+      font-size: 0.92rem;
+    }
+
+    body.modo-blanco .control-item input {
+      background: #fafafa;
+      color: #111827;
+      border-color: #cbd5e1;
+    }
+
+    .btn-guardar {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #4a90e2;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+      background: #3b7ec9;
+    }
+
+    .btn-recomendaciones {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(244, 114, 182, 0.55);
+      background: rgba(190, 24, 93, 0.25);
+      color: #fbcfe8;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    body.modo-blanco .btn-recomendaciones {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #f472b6;
+    }
+
+    .btn-inicio-regreso {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid #e14155;
+      background: rgba(225, 65, 85, 0.18);
+      color: #fecdd3;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    body.modo-blanco .btn-inicio-regreso {
+      background: #ffe4e6;
+      color: #9f1239;
+      border-color: #fda4af;
+    }
+
+    .btn-tema,
+    .btn-chip,
+    .btn-copiar,
+    .btn-usar {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #4b5563;
+      background: #232936;
+      color: #f3f4f6;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-chip {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+    }
+
+    .btn-usar {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      background: #e14155;
+      border-color: #fb7185;
+      color: #ffffff;
+    }
+
+    body.modo-blanco .btn-tema,
+    body.modo-blanco .btn-chip {
+      background: #f1f5f9;
+      color: #111827;
+      border-color: #cbd5e1;
+    }
+
+    .grid-escribir {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid-escribir {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-panel {
+      background: #14181f;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .editor-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .barra-detalles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .contador-texto {
+      font-size: 0.78rem;
+      opacity: 0.78;
+      text-align: right;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #4b5563;
+      background: #1c212b;
+      color: #f3f4f6;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #4a90e2;
+    }
+
+    body.modo-blanco textarea {
+      background: #fafafa;
+      color: #111827;
+      border-color: #cbd5e1;
+    }
+
+    /* Apartado de cartas guardadas en la web */
+    .lista-cartas-box {
+      margin-top: 18px;
+      background: #14181f;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .lista-cartas-box h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, serif;
+      color: #f9a8d4;
+      font-size: 1.15rem;
+    }
+
+    body.modo-blanco .lista-cartas-box h3 {
+      color: #be185d;
+    }
+
+    .item-carta-guardada {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      margin-bottom: 8px;
+      background: rgba(30, 35, 46, 0.65);
+    }
+
+    body.modo-blanco .item-carta-guardada {
+      background: #f8fafc;
+    }
+
+    .cabecera-rec {
+      margin-bottom: 16px;
+    }
+
+    .cabecera-rec h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, serif;
+      font-size: 1.45rem;
+      color: #f9a8d4;
+    }
+
+    body.modo-blanco .cabecera-rec h2 {
+      color: #be185d;
+    }
+
+    .cabecera-rec p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .grid-cartas-rec {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-cartas-rec {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .carta-ejemplo-card {
+      background: #14181f;
+      border: 1px solid #374151;
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    .ejemplo-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f9a8d4;
+      margin-bottom: 6px;
+    }
+
+    body.modo-blanco .ejemplo-badge {
+      color: #be185d;
+    }
+
+    .ejemplo-titulo {
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .ejemplo-texto {
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      opacity: 0.95;
+    }
+
+    .ejemplo-acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .juego-apertura-box {
+      background: #14181f;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .juego-titulo {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      color: #f9a8d4;
+      margin: 0 0 6px;
+    }
+
+    body.modo-blanco .juego-titulo {
+      color: #be185d;
+    }
+
+    .juego-progreso {
+      font-size: 0.88rem;
+      opacity: 0.88;
+      margin-bottom: 16px;
+    }
+
+    .sello-control-wrap {
+      max-width: 340px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .slider-sello {
+      width: 100%;
+      accent-color: #e14155;
+      cursor: pointer;
+      height: 28px;
+    }
+
+    .btn-romper-sello {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid #fda4af;
+      background: #be185d;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .escena-sobre {
+      position: relative;
+      width: 240px;
+      height: 150px;
+      margin: 8px auto 4px;
+      perspective: 700px;
+    }
+
+    .sobre-base {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #be185d, #e14155);
+      border-radius: 14px;
+      border: 2px solid #fbcfe8;
+      overflow: hidden;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .sobre-tapa {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 76px;
+      background: #fb7185;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      z-index: 3;
+    }
+
+    .escena-sobre.abriendo .sobre-tapa {
+      transform: rotateX(165deg);
+    }
+
+    .papel-saliendo {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 8px;
+      height: 112px;
+      background: #fffbeb;
+      color: #3b0d22;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Georgia, serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
+      transform: translateY(48px);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.45s ease 0.25s;
+      z-index: 2;
+    }
+
+    .escena-sobre.abriendo .papel-saliendo {
+      transform: translateY(-34px);
+      opacity: 1;
+    }
+
+    .hoja-carta {
+      position: relative;
+      min-height: 320px;
+      border-radius: 20px;
+      padding: 26px 28px;
+      background: #14181f;
+      border: 1px solid #374151;
+      color: #f3f4f6;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    body.modo-blanco .hoja-carta {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: #111827;
+    }
+
+    .hoja-animando {
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+    }
+
+    .hoja-para {
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #f9a8d4;
+    }
+
+    body.modo-blanco .hoja-para {
+      color: #be185d;
+    }
+
+    .hoja-cuerpo {
+      font-family: Georgia, serif;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .enlace-compartir {
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px dashed #60a5fa;
+      color: #93c5fd;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .btn-copiar {
+      margin-top: 8px;
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO DE SESIÓN -->
+  <section id="vista-login" class="login-bg">
+    <svg class="flores-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+      <g fill="rgba(244,114,182,0.22)">
+        <circle cx="110" cy="100" r="22"/><circle cx="142" cy="100" r="22"/><circle cx="126" cy="76" r="22"/><circle cx="126" cy="124" r="22"/>
+        <circle cx="126" cy="100" r="11" fill="rgba(251,191,36,0.35)"/>
+      </g>
+      <g fill="rgba(192,132,252,0.20)">
+        <circle cx="670" cy="115" r="24"/><circle cx="704" cy="115" r="24"/><circle cx="687" cy="88" r="24"/><circle cx="687" cy="142" r="24"/>
+        <circle cx="687" cy="115" r="12" fill="rgba(253,224,71,0.35)"/>
+      </g>
+      <g fill="rgba(251,113,133,0.20)">
+        <circle cx="130" cy="490" r="26"/><circle cx="166" cy="490" r="26"/><circle cx="148" cy="460" r="26"/><circle cx="148" cy="520" r="26"/>
+        <circle cx="148" cy="490" r="13" fill="rgba(254,215,170,0.35)"/>
+      </g>
+      <g fill="rgba(249,168,212,0.22)">
+        <circle cx="685" cy="485" r="22"/><circle cx="717" cy="485" r="22"/><circle cx="701" cy="461" r="22"/><circle cx="701" cy="509" r="22"/>
+        <circle cx="701" cy="485" r="11" fill="rgba(251,191,36,0.35)"/>
+      </g>
+    </svg>
+
+    <div class="caja-login">
+      <div class="sticker-wrap">
+        <svg width="76" height="56" viewBox="0 0 76 56">
+          <rect x="7" y="4" width="62" height="48" rx="12" fill="#ffffff"/>
+          <rect x="10" y="7" width="56" height="42" rx="9" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/>
+          <polyline points="11,8 38,29 65,8" fill="none" stroke="#be185d" stroke-width="2"/>
+          <path d="M38 39 C31 34, 28 29, 33 26 C36 24, 38 27, 38 28 C38 27, 40 24, 43 26 C48 29, 45 34, 38 39 Z" fill="#e14155"/>
+        </svg>
+      </div>
+
+      <h1 class="titulo-login">Iniciar Sesión</h1>
+
+      <div class="campo">
+        <label for="login-nombre">Nombre:</label>
+        <input id="login-nombre" type="text" placeholder="Escribe tu nombre" />
+      </div>
+
+      <div class="campo">
+        <label for="login-pass">Contraseña:</label>
+        <input id="login-pass" type="password" placeholder="Contraseña" />
+      </div>
+
+      <button class="btn-entrar" onclick="procesarLogin()">Entrar</button>
+      <div id="estado-enlace" class="estado-enlace"></div>
+      <div id="login-error" class="error-login"></div>
+    </div>
+  </section>
+
+  <!-- 2. PANTALLA ESCRIBIR Y GUARDAR CARTAS (CLAVE 0000) -->
+  <section id="vista-escribir" class="pantalla-app oculto">
+    <div class="barra-panel">
+      <div class="controles-grupo">
+        <div class="control-item">
+          <label for="id-carta">Código / Nombre de carta:</label>
+          <input id="id-carta" type="text" placeholder="Ej. carta-1" />
+        </div>
+
+        <div class="control-item">
+          <label for="clave-carta">Contraseña para abrirla:</label>
+          <input id="clave-carta" type="text" placeholder="Ej. 2026" oninput="guardarBorradorLocal()" />
+        </div>
+
+        <button type="button" class="btn-guardar" onclick="guardarCartaEnLista()">Guardar Carta</button>
+        <button type="button" class="btn-copiar" onclick="descargarCartasGuardadasJson()">Descargar cartas_guardadas.json</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-recomendaciones" onclick="irAPoemas()">✿ Poemas</button>
+        <button type="button" class="btn-tema" onclick="alternarTema()">☀ Modo Blanco</button>
+        <button type="button" class="btn-inicio-regreso" onclick="regresarInicioSesion()">↩ Inicio de Sesión</button>
+      </div>
+    </div>
+
+    <div class="grid-escribir">
+      <div class="editor-panel">
+        <div class="editor-top-bar">
+          <label for="txt-mensaje">Contenido de la carta:</label>
+          <div class="barra-detalles">
+            <button type="button" class="btn-chip" onclick="insertarTexto(' ♥')">+ ♥</button>
+            <button type="button" class="btn-chip" onclick="insertarTexto('\n\n')">+ Párrafo</button>
+            <button type="button" class="btn-chip" onclick="insertarTexto('Te quiero mucho.')">+ Frase</button>
+          </div>
+        </div>
+
+        <textarea id="txt-mensaje" oninput="onEscribirMensaje()" placeholder="Escribe aquí lo que dirá la carta..."></textarea>
+        <div id="contador-texto" class="contador-texto">0 caracteres · 0 palabras</div>
+
+        <div id="caja-enlace" class="enlace-compartir oculto">
+          <div id="texto-enlace"></div>
+          <button type="button" class="btn-copiar" onclick="copiarEnlace()">Copiar Enlace para Mandar</button>
+        </div>
+      </div>
+
+      <div id="preview-hoja" class="hoja-carta">
+        <div class="hoja-para">Vista previa</div>
+        <div id="preview-cuerpo" class="hoja-cuerpo">Escribe aquí lo que verá la otra persona al entrar con su contraseña.</div>
+      </div>
+    </div>
+
+    <div class="lista-cartas-box">
+      <h3>Cartas guardadas en el sitio web</h3>
+      <div id="lista-cartas-guardadas">Aún no hay cartas guardadas.</div>
+    </div>
+  </section>
+
+  <!-- 3. APARTADO DE POEMAS GUARDADOS EN LA WEB -->
+  <section id="vista-poemas" class="pantalla-app oculto">
+    <div class="barra-panel">
+      <strong>✿ Poemas guardados en la web</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-tema" onclick="recargarPoemasWeb()">↻ Actualizar poemas</button>
+        <button type="button" class="btn-tema" onclick="volverAEscribir()">← Volver a Escribir</button>
+        <button type="button" class="btn-tema" onclick="alternarTema()">☀ Modo Blanco</button>
+        <button type="button" class="btn-inicio-regreso" onclick="regresarInicioSesion()">↩ Inicio de Sesión</button>
+      </div>
+    </div>
+
+    <div class="cabecera-rec">
+      <h2>Poemas desde la web</h2>
+      <p id="estado-poemas">Cargando poemas...</p>
+    </div>
+
+    <div id="grid-poemas" class="grid-cartas-rec"></div>
+  </section>
+
+  <!-- 4. PANTALLA ABRIR CARTA CON JUEGO DE SELLO Y ANIMACIÓN -->
+  <section id="vista-abrir" class="pantalla-app oculto">
+    <div class="barra-panel">
+      <strong>Carta secreta</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-tema" onclick="alternarTema()">☀ Modo Blanco</button>
+        <button type="button" class="btn-inicio-regreso" onclick="regresarInicioSesion()">↩ Inicio de Sesión</button>
+      </div>
+    </div>
+
+    <div id="juego-apertura-box" class="juego-apertura-box">
+      <h2 class="juego-titulo">Desliza el sello para abrir tu carta</h2>
+      <div id="juego-progreso" class="juego-progreso">Lleva la barra hasta 100% para romper el sello: 0%</div>
+
+      <div class="sello-control-wrap">
+        <input id="slider-sello" class="slider-sello" type="range" min="0" max="100" value="0" oninput="moverSello(this.value)" />
+        <button type="button" class="btn-romper-sello" onclick="romperSelloDirecto()">Romper sello ahora</button>
+      </div>
+
+      <div id="escena-sobre" class="escena-sobre">
+        <div class="sobre-base">
+          <div class="sobre-tapa"></div>
+          <div class="papel-saliendo">¡Saliendo tu carta! ♥</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hoja-abierta" class="hoja-carta oculto hoja-animando">
+      <div id="abierta-para" class="hoja-para"></div>
+      <div id="abierta-cuerpo" class="hoja-cuerpo"></div>
+    </div>
+  </section>
+
+  <script>
+    const CLAVE_ESCRITOR = "0000";
+    const ARCHIVO_CARTAS_WEB = "./cartas_guardadas.json";
+    const ARCHIVO_CARTA_SIMPLE = "./carta.json";
+    const ARCHIVO_POEMAS_WEB = "./poemas.json";
+
+    const STORAGE_KEY_CARTAS = "carta_secreta_lista_v1";
+    const STORAGE_KEY_BORRADOR = "carta_secreta_borrador_v1";
+    const STORAGE_KEY_POEMAS = "carta_secreta_poemas_v1";
+    const STORAGE_KEY_TEMA = "carta_secreta_tema_v1";
+
+    let nombreIngresado = "";
+    let cartasGuardadas = [];
+    let cartaParaAbrir = null;
+    let ultimoEnlaceGenerado = "";
+    let modoBlanco = false;
+    let selloRoto = false;
+
+    const POEMAS_RESPALDO = [
+      {
+        autor: "Poema 1",
+        titulo: "En cada pausa del día",
+        texto: "Si el mundo gira rápido y pesa la jornada,\nbusco el rincón sereno donde tu nombre habita,\ncomo una luz pequeña que no se apaga en nada\ny vuelve lo sencillo en una chispa bonita."
+      },
+      {
+        autor: "Poema 2",
+        titulo: "Huella que no se borra",
+        texto: "Hay presencias que llegan sin hacer demasiado ruido\ny se quedan sembradas en la memoria entera,\ncomo un abrigo tibio cuando el aire ha caído\ny abre caminos nuevos donde antes no hubiera."
+      }
+    ];
+
+    let listaPoemas = [...POEMAS_RESPALDO];
+
+    function limpiarId(texto) {
+      const base = (texto || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return base || ("carta-" + (cartasGuardadas.length + 1));
+    }
+
+    function normalizarCartas(raw) {
+      const arr = Array.isArray(raw)
+        ? raw
+        : (raw && Array.isArray(raw.cartas) ? raw.cartas : []);
+
+      return arr
+        .map((c, idx) => {
+          if (!c || typeof c !== "object") return null;
+          if (typeof c.clave !== "string" || typeof c.mensaje !== "string") return null;
+          return {
+            id: limpiarId(c.id || c.codigo || `carta-${idx + 1}`),
+            clave: c.clave.trim(),
+            mensaje: c.mensaje
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function normalizarPoemas(rawData) {
+      const items = Array.isArray(rawData)
+        ? rawData
+        : (rawData && Array.isArray(rawData.poemas) ? rawData.poemas : []);
+
+      return items
+        .map((item, idx) => {
+          if (typeof item === "string") {
+            return {
+              autor: `Poema ${idx + 1}`,
+              titulo: `Poema ${idx + 1}`,
+              texto: item.trim()
+            };
+          }
+          if (item && typeof item === "object") {
+            const texto = typeof item.texto === "string"
+              ? item.texto.trim()
+              : (typeof item.poema === "string" ? item.poema.trim() : "");
+            if (!texto) return null;
+            return {
+              autor: (item.autor || item.categoria || "Poema").toString(),
+              titulo: (item.titulo || `Poema ${idx + 1}`).toString(),
+              texto
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    function renderizarPoemas() {
+      const grid = document.getElementById("grid-poemas");
+      grid.innerHTML = "";
+
+      listaPoemas.forEach(poema => {
+        const card = document.createElement("article");
+        card.className = "carta-ejemplo-card";
+
+        const contenido = document.createElement("div");
+        contenido.innerHTML = `
+          <span class="ejemplo-badge">${poema.autor}</span>
+          <h3 class="ejemplo-titulo">${poema.titulo}</h3>
+          <div class="ejemplo-texto">${poema.texto}</div>
+        `;
+
+        const acciones = document.createElement("div");
+        acciones.className = "ejemplo-acciones";
+
+        const btnUsar = document.createElement("button");
+        btnUsar.type = "button";
+        btnUsar.className = "btn-usar";
+        btnUsar.textContent = "Usar poema";
+        btnUsar.onclick = () => aplicarPoema(poema.texto);
+
+        acciones.appendChild(btnUsar);
+        card.appendChild(contenido);
+        card.appendChild(acciones);
+        grid.appendChild(card);
+      });
+    }
+
+    async function cargarPoemasDesdeWeb() {
+      const estadoPoemasEl = document.getElementById("estado-poemas");
+
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY_POEMAS);
+        if (cached) {
+          const parsedCached = normalizarPoemas(JSON.parse(cached));
+          if (parsedCached.length > 0) {
+            listaPoemas = parsedCached;
+            renderizarPoemas();
+          }
+        }
+      } catch (e) {}
+
+      if (location.protocol !== "file:") {
+        try {
+          const resp = await fetch(`${ARCHIVO_POEMAS_WEB}?t=${Date.now()}`, { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            const normalizados = normalizarPoemas(data);
+            if (normalizados.length > 0) {
+              listaPoemas = normalizados;
+              localStorage.setItem(STORAGE_KEY_POEMAS, JSON.stringify(listaPoemas));
+              renderizarPoemas();
+              estadoPoemasEl.textContent = `Cargados ${listaPoemas.length} poemas desde poemas.json.`;
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      renderizarPoemas();
+      estadoPoemasEl.textContent = `Mostrando ${listaPoemas.length} poemas disponibles.`;
+    }
+
+    function recargarPoemasWeb() {
+      cargarPoemasDesdeWeb();
+    }
+
+    function aplicarPoema(texto) {
+      document.getElementById("txt-mensaje").value = texto;
+      guardarBorradorLocal();
+      actualizarVistaPrevia();
+      volverAEscribir();
+    }
+
+    function irAPoemas() {
+      cargarPoemasDesdeWeb();
+      mostrarVista("vista-poemas");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function volverAEscribir() {
+      mostrarVista("vista-escribir");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onEscribirMensaje() {
+      guardarBorradorLocal();
+      actualizarVistaPrevia();
+    }
+
+    function guardarBorradorLocal() {
+      try {
+        const borrador = {
+          id: document.getElementById("id-carta").value,
+          clave: document.getElementById("clave-carta").value,
+          mensaje: document.getElementById("txt-mensaje").value
+        };
+        localStorage.setItem(STORAGE_KEY_BORRADOR, JSON.stringify(borrador));
+      } catch (e) {}
+    }
+
+    function obtenerIdDeUrl() {
+      const params = new URLSearchParams(location.search);
+      const idParam = params.get("id") || params.get("c");
+      return idParam ? limpiarId(idParam) : "";
+    }
+
+    function seleccionarCartaParaUrl() {
+      const idUrl = obtenerIdDeUrl();
+      if (idUrl) {
+        const encontrada = cartasGuardadas.find(c => c.id === idUrl);
+        if (encontrada) {
+          cartaParaAbrir = encontrada;
+          return true;
+        }
+      }
+      if (cartasGuardadas.length > 0) {
+        cartaParaAbrir = cartasGuardadas[cartasGuardadas.length - 1];
+        return true;
+      }
+      cartaParaAbrir = null;
+      return false;
+    }
+
+    async function cargarCartasDesdeWeb() {
+      const estadoEl = document.getElementById("estado-enlace");
+
+      try {
+        const temaGuardado = localStorage.getItem(STORAGE_KEY_TEMA);
+        if (temaGuardado === "blanco") {
+          modoBlanco = true;
+          document.body.classList.add("modo-blanco");
+          document.querySelectorAll(".btn-tema").forEach(btn => {
+            btn.textContent = "☾ Modo Negro";
+          });
+        }
+
+        const borradorRaw = localStorage.getItem(STORAGE_KEY_BORRADOR);
+        if (borradorRaw) {
+          const borrador = JSON.parse(borradorRaw);
+          if (typeof borrador.id === "string") document.getElementById("id-carta").value = borrador.id;
+          if (typeof borrador.clave === "string") document.getElementById("clave-carta").value = borrador.clave;
+          if (typeof borrador.mensaje === "string") document.getElementById("txt-mensaje").value = borrador.mensaje;
+        }
+
+        const localLista = localStorage.getItem(STORAGE_KEY_CARTAS);
+        if (localLista) {
+          cartasGuardadas = normalizarCartas(JSON.parse(localLista));
+        }
+      } catch (e) {}
+
+      if (location.protocol !== "file:") {
+        try {
+          const resp = await fetch(`${ARCHIVO_CARTAS_WEB}?t=${Date.now()}`, { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            const listasWeb = normalizarCartas(data);
+            if (listasWeb.length > 0) {
+              cartasGuardadas = listasWeb;
+              localStorage.setItem(STORAGE_KEY_CARTAS, JSON.stringify(cartasGuardadas));
+            }
+          }
+        } catch (e) {}
+
+        if (cartasGuardadas.length === 0) {
+          try {
+            const respSimple = await fetch(`${ARCHIVO_CARTA_SIMPLE}?t=${Date.now()}`, { cache: "no-store" });
+            if (respSimple.ok) {
+              const simple = await respSimple.json();
+              if (simple && typeof simple.clave === "string" && typeof simple.mensaje === "string") {
+                cartasGuardadas = [{
+                  id: "carta-1",
+                  clave: simple.clave.trim(),
+                  mensaje: simple.mensaje
+                }];
+                localStorage.setItem(STORAGE_KEY_CARTAS, JSON.stringify(cartasGuardadas));
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      const hayCarta = seleccionarCartaParaUrl();
+      renderizarListaCartasGuardadas();
+
+      if (hayCarta) {
+        estadoEl.textContent = `Carta "${cartaParaAbrir.id}" lista para abrir.`;
+      } else {
+        estadoEl.textContent = "Aún no hay cartas guardadas en el sitio.";
+      }
+
+      actualizarVistaPrevia();
+    }
+
+    function renderizarListaCartasGuardadas() {
+      const cont = document.getElementById("lista-cartas-guardadas");
+      if (!cartasGuardadas.length) {
+        cont.textContent = "Aún no hay cartas guardadas.";
+        return;
+      }
+
+      cont.innerHTML = "";
+      cartasGuardadas.forEach(carta => {
+        const fila = document.createElement("div");
+        fila.className = "item-carta-guardada";
+
+        const info = document.createElement("div");
+        const resumen = carta.mensaje.replace(/\s+/g, " ").slice(0, 65);
+        info.innerHTML = `<strong>${carta.id}</strong> · <span>${resumen}${carta.mensaje.length > 65 ? "..." : ""}</span>`;
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex";
+        btns.style.gap = "6px";
+
+        const btnEnlace = document.createElement("button");
+        btnEnlace.type = "button";
+        btnEnlace.className = "btn-usar";
+        btnEnlace.textContent = "Enlace";
+        btnEnlace.onclick = () => mostrarEnlaceDeCarta(carta);
+
+        const btnCargar = document.createElement("button");
+        btnCargar.type = "button";
+        btnCargar.className = "btn-chip";
+        btnCargar.textContent = "Editar";
+        btnCargar.onclick = () => {
+          document.getElementById("id-carta").value = carta.id;
+          document.getElementById("clave-carta").value = carta.clave;
+          document.getElementById("txt-mensaje").value = carta.mensaje;
+          guardarBorradorLocal();
+          actualizarVistaPrevia();
+        };
+
+        btns.appendChild(btnEnlace);
+        btns.appendChild(btnCargar);
+        fila.appendChild(info);
+        fila.appendChild(btns);
+        cont.appendChild(fila);
+      });
+    }
+
+    function mostrarEnlaceDeCarta(carta) {
+      const baseUrl = location.origin + location.pathname;
+      ultimoEnlaceGenerado = `${baseUrl}?id=${encodeURIComponent(carta.id)}`;
+      const cajaEnlace = document.getElementById("caja-enlace");
+      cajaEnlace.classList.remove("oculto");
+      document.getElementById("texto-enlace").textContent =
+        "Enlace para mandar a otro teléfono (recuerda subir cartas_guardadas.json a GitHub): " + ultimoEnlaceGenerado;
+    }
+
+    function guardarCartaEnLista() {
+      const id = limpiarId(document.getElementById("id-carta").value);
+      const clave = document.getElementById("clave-carta").value.trim();
+      const mensaje = document.getElementById("txt-mensaje").value.trim();
+
+      if (!mensaje) {
+        alert("Escribe el contenido de la carta.");
+        return;
+      }
+      if (!clave) {
+        alert("Escribe la contraseña para abrir la carta.");
+        return;
+      }
+      if (clave === CLAVE_ESCRITOR) {
+        alert("Usa una contraseña diferente a 0000 para abrir la carta.");
+        return;
+      }
+
+      const nueva = { id, clave, mensaje };
+      const idx = cartasGuardadas.findIndex(c => c.id === id);
+      if (idx >= 0) {
+        cartasGuardadas[idx] = nueva;
+      } else {
+        cartasGuardadas.push(nueva);
+      }
+
+      cartaParaAbrir = nueva;
+      document.getElementById("id-carta").value = id;
+      guardarBorradorLocal();
+
+      try {
+        localStorage.setItem(STORAGE_KEY_CARTAS, JSON.stringify(cartasGuardadas));
+      } catch (e) {}
+
+      renderizarListaCartasGuardadas();
+      mostrarEnlaceDeCarta(nueva);
+      document.getElementById("estado-enlace").textContent = `Carta "${id}" guardada.`;
+      alert(`Carta "${id}" guardada en la lista.`);
+    }
+
+    function descargarCartasGuardadasJson() {
+      if (!cartasGuardadas.length) {
+        alert("Primero guarda al menos una carta.");
+        return;
+      }
+      const contenido = JSON.stringify(cartasGuardadas, null, 2);
+      const blob = new Blob([contenido], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cartas_guardadas.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function insertarTexto(fragmento) {
+      const area = document.getElementById("txt-mensaje");
+      const inicio = area.selectionStart ?? area.value.length;
+      const fin = area.selectionEnd ?? area.value.length;
+      area.value = area.value.slice(0, inicio) + fragmento + area.value.slice(fin);
+      area.focus();
+      const nuevaPos = inicio + fragmento.length;
+      area.setSelectionRange(nuevaPos, nuevaPos);
+      guardarBorradorLocal();
+      actualizarVistaPrevia();
+    }
+
+    function actualizarContador() {
+      const raw = document.getElementById("txt-mensaje").value;
+      const texto = raw.trim();
+      const palabras = texto ? texto.split(/\s+/).length : 0;
+      document.getElementById("contador-texto").textContent = `${raw.length} caracteres · ${palabras} palabras`;
+    }
+
+    function mostrarVista(id) {
+      ["vista-login", "vista-escribir", "vista-poemas", "vista-abrir"].forEach(v => {
+        document.getElementById(v).classList.toggle("oculto", v !== id);
+      });
+    }
+
+    function procesarLogin() {
+      const nombre = document.getElementById("login-nombre").value.trim();
+      const pass = document.getElementById("login-pass").value.trim();
+      const err = document.getElementById("login-error");
+
+      if (!nombre || !pass) {
+        err.textContent = "Escribe tu nombre y contraseña.";
+        return;
+      }
+
+      err.textContent = "";
+      nombreIngresado = nombre;
+
+      if (pass === CLAVE_ESCRITOR) {
+        document.getElementById("login-pass").value = "";
+        renderizarListaCartasGuardadas();
+        actualizarVistaPrevia();
+        mostrarVista("vista-escribir");
+        return;
+      }
+
+      if (!cartaParaAbrir) {
+        err.textContent = "No se encontró ninguna carta guardada.";
+        return;
+      }
+
+      if (pass === cartaParaAbrir.clave.trim()) {
+        document.getElementById("login-pass").value = "";
+        prepararJuegoYApertura(cartaParaAbrir, nombreIngresado);
+        mostrarVista("vista-abrir");
+        return;
+      }
+
+      err.textContent = "Contraseña incorrecta.";
+    }
+
+    function prepararJuegoYApertura(datos, paraNombre) {
+      selloRoto = false;
+
+      document.getElementById("juego-apertura-box").classList.remove("oculto");
+      document.getElementById("slider-sello").value = 0;
+      document.getElementById("juego-progreso").textContent = "Lleva la barra hasta 100% para romper el sello: 0%";
+      document.getElementById("escena-sobre").classList.remove("abriendo");
+
+      const hoja = document.getElementById("hoja-abierta");
+      hoja.classList.add("oculto");
+      hoja.classList.add("hoja-animando");
+
+      document.getElementById("abierta-para").textContent = "Para: " + paraNombre;
+      document.getElementById("abierta-cuerpo").textContent = datos.mensaje;
+    }
+
+    function moverSello(valor) {
+      if (selloRoto) return;
+      const num = Number(valor);
+      document.getElementById("juego-progreso").textContent = `Lleva la barra hasta 100% para romper el sello: ${num}%`;
+
+      if (num >= 100) {
+        completarAperturaConAnimacion();
+      }
+    }
+
+    function romperSelloDirecto() {
+      if (selloRoto) return;
+      document.getElementById("slider-sello").value = 100;
+      completarAperturaConAnimacion();
+    }
+
+    function completarAperturaConAnimacion() {
+      selloRoto = true;
+      document.getElementById("juego-progreso").textContent = "¡Sello roto! Tu carta está saliendo del sobre...";
+      document.getElementById("escena-sobre").classList.add("abriendo");
+
+      setTimeout(() => {
+        document.getElementById("juego-apertura-box").classList.add("oculto");
+        const hoja = document.getElementById("hoja-abierta");
+        hoja.classList.remove("oculto");
+        setTimeout(() => {
+          hoja.classList.remove("hoja-animando");
+        }, 50);
+      }, 1050);
+    }
+
+    function actualizarVistaPrevia() {
+      const texto = document.getElementById("txt-mensaje").value.trim();
+      document.getElementById("preview-cuerpo").textContent =
+        texto || "Escribe aquí lo que verá la otra persona al entrar con su contraseña.";
+      actualizarContador();
+    }
+
+    function copiarEnlace() {
+      if (!ultimoEnlaceGenerado) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ultimoEnlaceGenerado).then(() => {
+          alert("Enlace copiado.");
+        }).catch(() => {});
+      }
+    }
+
+    function alternarTema() {
+      modoBlanco = !modoBlanco;
+      document.body.classList.toggle("modo-blanco", modoBlanco);
+      document.querySelectorAll(".btn-tema").forEach(btn => {
+        btn.textContent = modoBlanco ? "☾ Modo Negro" : "☀ Modo Blanco";
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY_TEMA, modoBlanco ? "blanco" : "oscuro");
+      } catch (e) {}
+    }
+
+    function regresarInicioSesion() {
+      document.getElementById("login-pass").value = "";
+      document.getElementById("login-error").textContent = "";
+      mostrarVista("vista-login");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderizarPoemas();
+    cargarPoemasDesdeWeb();
+    cargarCartasDesdeWeb();
+  </script>
+</body>
+</html>
